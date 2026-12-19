@@ -6,7 +6,7 @@ import "strings"
 // together with the rows that pointed at them through a cascading foreign key,
 // and clears connected_by_id where that key used to set it to NULL.
 //
-// Migration 904 dropped those keys (MUL-11571). Production never deletes a
+// Migrations 904-914 dropped those keys (MUL-11571). Production never deletes a
 // user, so nothing replaced them there, but tests do, and every DB-backed
 // package shares one database: a test that deleted only the "user" row would
 // now leave the user's memberships, pins, tokens and chat sessions behind for

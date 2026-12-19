@@ -2,8 +2,9 @@
 -- Neither had a delete action, and nothing deletes a user row (see 904).
 --
 -- Each drop locks both agent and "user", the two hottest tables a key can
--- join, so this transaction holds nothing else. Same fail-fast settings as 904;
--- server/cmd/migrate/README.md describes running it by hand at a quiet time.
+-- join, so this transaction drops nothing else (see 904 for why each table
+-- gets its own). Same fail-fast settings as 904; server/cmd/migrate/README.md
+-- describes running it by hand at a quiet time.
 SET LOCAL lock_timeout = '2s';
 SET LOCAL statement_timeout = '10s';
 
