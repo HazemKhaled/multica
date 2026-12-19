@@ -13,6 +13,7 @@ import (
 	"github.com/multica-ai/multica/server/internal/events"
 	"github.com/multica-ai/multica/server/internal/featureflags"
 	"github.com/multica-ai/multica/server/internal/runtimeapps"
+	"github.com/multica-ai/multica/server/internal/testutil"
 	"github.com/multica-ai/multica/server/internal/util"
 	db "github.com/multica-ai/multica/server/pkg/db/generated"
 	"github.com/multica-ai/multica/server/pkg/featureflag"
@@ -113,7 +114,7 @@ func seedOriginatorFanout(t *testing.T, pool *pgxpool.Pool) (memberCommentID, ag
 	}
 	t.Cleanup(func() {
 		pool.Exec(context.Background(),
-			`DELETE FROM "user" WHERE email = 'resolve-originator-fanout@multica.test'`)
+			testutil.DeleteUsersWhere("email = 'resolve-originator-fanout@multica.test'"))
 	})
 
 	if err := pool.QueryRow(ctx, `
@@ -406,7 +407,7 @@ func TestEnqueueTaskForIssueStoresRuntimeMCPOverlayInQueuedRow(t *testing.T) {
 		t.Fatalf("seed user: %v", err)
 	}
 	t.Cleanup(func() {
-		pool.Exec(context.Background(), `DELETE FROM "user" WHERE id = $1`, userIDStr)
+		pool.Exec(context.Background(), testutil.DeleteUserByID, userIDStr)
 	})
 	if err := pool.QueryRow(ctx, `
 		INSERT INTO workspace (name, slug)

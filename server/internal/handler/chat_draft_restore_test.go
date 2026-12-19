@@ -11,6 +11,7 @@ import (
 
 	"github.com/go-chi/chi/v5"
 	"github.com/google/uuid"
+	"github.com/multica-ai/multica/server/internal/testutil"
 )
 
 // withDraftRestoreParams sets both chi URL params in one route context —
@@ -155,7 +156,7 @@ func TestChatDraftRestores_NonCreatorForbidden(t *testing.T) {
 	}
 	t.Cleanup(func() {
 		testPool.Exec(context.Background(), `DELETE FROM member WHERE workspace_id = $1 AND user_id = $2`, testWorkspaceID, otherUserID)
-		testPool.Exec(context.Background(), `DELETE FROM "user" WHERE id = $1`, otherUserID)
+		testPool.Exec(context.Background(), testutil.DeleteUserByID, otherUserID)
 	})
 
 	listReq := withURLParam(newRequest(http.MethodGet, "/api/chat/sessions/"+sessionID+"/draft-restores", nil), "sessionId", sessionID)
