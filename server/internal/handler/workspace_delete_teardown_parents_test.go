@@ -11,7 +11,7 @@ import (
 )
 
 // Relationships whose parent only workspace teardown deletes, and whose foreign
-// keys migrations 917 and 918 dropped (MUL-11571).
+// keys migrations 920 and 921 dropped (MUL-11571).
 var (
 	taskAutopilotRunRef     = testutil.Reference{Table: "agent_task_queue", Column: "autopilot_run_id", Parent: "autopilot_run"}
 	deliveryAutopilotRunRef = testutil.Reference{Table: "webhook_delivery", Column: "autopilot_run_id", Parent: "autopilot_run"}

@@ -1,5 +1,5 @@
 -- MUL-11571: retire the legacy foreign keys to "user" (MUL-11569), one
--- referencing table per migration, 904-916. Nothing deletes a user row:
+-- referencing table per migration, 907-919. Nothing deletes a user row:
 -- account deletion anonymizes the user and removes the account's own rows
 -- explicitly (account_deletion.sql), so none of these delete actions fires,
 -- and with no delete there is no race for the keys' row locks to close. The
@@ -12,7 +12,7 @@
 -- wait, and could deadlock with a query that reads that table and then
 -- "user". One table per transaction holds "user" only for its own catalog
 -- update. Fail fast and retry on the next run rather than queueing traffic
--- behind a pending lock, the same as 825 and 873.
+-- behind a pending lock, the same as 825 and 906.
 -- server/cmd/migrate/README.md describes running these by hand at a quiet time.
 SET LOCAL lock_timeout = '2s';
 SET LOCAL statement_timeout = '10s';

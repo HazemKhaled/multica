@@ -10,7 +10,7 @@
 --     lock_task_owner_rows (migration 284), not by this key.
 --
 -- The drop locks agent_task_queue, which is hot, so it runs alone. Same
--- fail-fast settings as 904; server/cmd/migrate/README.md describes running it
+-- fail-fast settings as 907; server/cmd/migrate/README.md describes running it
 -- by hand at a quiet time.
 SET LOCAL lock_timeout = '2s';
 SET LOCAL statement_timeout = '10s';

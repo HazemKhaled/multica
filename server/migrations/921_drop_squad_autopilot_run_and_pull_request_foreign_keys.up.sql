@@ -21,7 +21,7 @@
 -- All six tables are cold, so one transaction drops all four keys. It takes
 -- webhook_delivery before autopilot_run, the order queries that join the two
 -- read them in (ResumeFailedWebhookIssueDelivery). Same fail-fast settings as
--- 904.
+-- 907.
 SET LOCAL lock_timeout = '2s';
 SET LOCAL statement_timeout = '10s';
 
