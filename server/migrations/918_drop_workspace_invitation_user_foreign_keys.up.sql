@@ -1,6 +1,6 @@
 -- MUL-11571: retire workspace_invitation's legacy foreign keys to "user"
 -- (MUL-11569). Nothing deletes a user row, and the two drops run alone so they
--- hold "user" only for their own catalog update (see 907).
+-- hold "user" only for their own catalog update (see 908).
 SET LOCAL lock_timeout = '2s';
 SET LOCAL statement_timeout = '10s';
 

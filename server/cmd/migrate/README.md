@@ -278,10 +278,10 @@ SELECT count(*) FROM pg_statistic WHERE starelid = 'idx_issue_properties_bigm'::
 
 ## Drop the legacy foreign keys to hot tables
 
-Migrations 907–921 drop 20 legacy foreign keys (MUL-11571): the 15 that point
-at `"user"` (907–919, one referencing table each),
-`agent_task_queue.autopilot_run_id` (920), and four on cold tables whose
-parent rows only workspace teardown deletes (921). Each `DROP CONSTRAINT` is
+Migrations 908–922 drop 20 legacy foreign keys (MUL-11571): the 15 that point
+at `"user"` (908–920, one referencing table each),
+`agent_task_queue.autopilot_run_id` (921), and four on cold tables whose
+parent rows only workspace teardown deletes (922). Each `DROP CONSTRAINT` is
 catalog-only, but it takes ACCESS EXCLUSIVE on both the referencing and the
 referenced table, and `"user"`, `agent`, `agent_runtime`, and
 `agent_task_queue` are read on almost every request. The migrations wait at
@@ -384,7 +384,7 @@ ALTER TABLE issue_pull_request DROP CONSTRAINT IF EXISTS issue_pull_request_pull
 COMMIT;
 ```
 
-This query then returns no rows, and migrations 907–921 become no-ops:
+This query then returns no rows, and migrations 908–922 become no-ops:
 
 ```sql
 SELECT conrelid::regclass AS table_name, conname

@@ -1,9 +1,9 @@
 -- MUL-11571: retire agent's two legacy foreign keys to "user" (MUL-11569).
--- Neither had a delete action, and nothing deletes a user row (see 907).
+-- Neither had a delete action, and nothing deletes a user row (see 908).
 --
 -- Each drop locks both agent and "user", the two hottest tables a key can
--- join, so this transaction drops nothing else (see 907 for why each table
--- gets its own). Same fail-fast settings as 907; server/cmd/migrate/README.md
+-- join, so this transaction drops nothing else (see 908 for why each table
+-- gets its own). Same fail-fast settings as 908; server/cmd/migrate/README.md
 -- describes running it by hand at a quiet time.
 SET LOCAL lock_timeout = '2s';
 SET LOCAL statement_timeout = '10s';

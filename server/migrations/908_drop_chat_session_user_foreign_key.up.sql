@@ -1,5 +1,5 @@
 -- MUL-11571: retire the legacy foreign keys to "user" (MUL-11569), one
--- referencing table per migration, 907-919. Nothing deletes a user row:
+-- referencing table per migration, 908-920. Nothing deletes a user row:
 -- account deletion anonymizes the user and removes the account's own rows
 -- explicitly (account_deletion.sql), so none of these delete actions fires,
 -- and with no delete there is no race for the keys' row locks to close. The

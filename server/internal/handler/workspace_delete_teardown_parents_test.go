@@ -2,16 +2,18 @@ package handler
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"testing"
 
+	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/multica-ai/multica/server/internal/testutil"
 	db "github.com/multica-ai/multica/server/pkg/db/generated"
 )
 
 // Relationships whose parent only workspace teardown deletes, and whose foreign
-// keys migrations 920 and 921 dropped (MUL-11571).
+// keys migrations 921 and 922 dropped (MUL-11571).
 var (
 	taskAutopilotRunRef     = testutil.Reference{Table: "agent_task_queue", Column: "autopilot_run_id", Parent: "autopilot_run"}
 	deliveryAutopilotRunRef = testutil.Reference{Table: "webhook_delivery", Column: "autopilot_run_id", Parent: "autopilot_run"}
@@ -181,7 +183,8 @@ func TestIssuePullRequestLink_WaitsForTeardownIssueLock(t *testing.T) {
 	}
 
 	got := <-done
-	if got.err != nil && !isForeignKeyViolation(got.err) {
+	var pgErr *pgconn.PgError
+	if got.err != nil && !(errors.As(got.err, &pgErr) && pgErr.Code == "23503") {
 		t.Fatalf("LinkIssueToPullRequest: %v", got.err)
 	}
 	if got.err == nil && got.rows != 0 {

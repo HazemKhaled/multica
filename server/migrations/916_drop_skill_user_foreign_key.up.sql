@@ -1,6 +1,6 @@
 -- MUL-11571: retire skill's legacy foreign key to "user" (MUL-11569). Nothing
 -- deletes a user row, and the drop runs alone so it holds "user" only for its
--- own catalog update (see 907).
+-- own catalog update (see 908).
 SET LOCAL lock_timeout = '2s';
 SET LOCAL statement_timeout = '10s';
 

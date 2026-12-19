@@ -9,24 +9,24 @@ import (
 // The migrations that retire the legacy keys to "user" and to the parents only
 // workspace teardown deletes (MUL-11571), in the order they run.
 var userAndTeardownParentForeignKeyVersions = []string{
-	"907_drop_chat_session_user_foreign_key",
-	"908_drop_feedback_user_foreign_key",
-	"909_drop_github_installation_user_foreign_key",
-	"910_drop_lark_installation_user_foreign_key",
-	"911_drop_member_user_foreign_key",
-	"912_drop_notification_preference_user_foreign_key",
-	"913_drop_personal_access_token_user_foreign_key",
-	"914_drop_pinned_item_user_foreign_key",
-	"915_drop_skill_user_foreign_key",
-	"916_drop_task_token_user_foreign_key",
-	"917_drop_workspace_invitation_user_foreign_keys",
-	"918_drop_agent_user_foreign_keys",
-	"919_drop_agent_runtime_user_foreign_key",
-	"920_drop_agent_task_queue_autopilot_run_foreign_key",
-	"921_drop_squad_autopilot_run_and_pull_request_foreign_keys",
+	"908_drop_chat_session_user_foreign_key",
+	"909_drop_feedback_user_foreign_key",
+	"910_drop_github_installation_user_foreign_key",
+	"911_drop_lark_installation_user_foreign_key",
+	"912_drop_member_user_foreign_key",
+	"913_drop_notification_preference_user_foreign_key",
+	"914_drop_personal_access_token_user_foreign_key",
+	"915_drop_pinned_item_user_foreign_key",
+	"916_drop_skill_user_foreign_key",
+	"917_drop_task_token_user_foreign_key",
+	"918_drop_workspace_invitation_user_foreign_keys",
+	"919_drop_agent_user_foreign_keys",
+	"920_drop_agent_runtime_user_foreign_key",
+	"921_drop_agent_task_queue_autopilot_run_foreign_key",
+	"922_drop_squad_autopilot_run_and_pull_request_foreign_keys",
 }
 
-// TestUserAndTeardownParentForeignKeysMigration runs 907-921 against the
+// TestUserAndTeardownParentForeignKeysMigration runs 908-922 against the
 // original shape of the twenty keys they retire, next to five keys on the same
 // tables that still back a write fence and must stay.
 func TestUserAndTeardownParentForeignKeysMigration(t *testing.T) {
