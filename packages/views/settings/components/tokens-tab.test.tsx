@@ -33,6 +33,17 @@ vi.mock("sonner", () => ({
   toast: toastMock,
 }));
 
+vi.mock("react-qr-code", () => ({
+  QRCode: ({ value }: { value: string }) => (
+    <div data-slot="qr-code" data-value={value} />
+  ),
+}));
+
+vi.mock("@multica/core/auth", () => ({
+  useAuthStore: (selector: (state: { user: { name: string } }) => unknown) =>
+    selector({ user: { id: "user-1", name: "Test User" } }),
+}));
+
 import { TokensTab, isMcpOnlyToken } from "./tokens-tab";
 
 const EXISTING_TOKEN: PersonalAccessToken = {
@@ -172,5 +183,26 @@ describe("TokensTab inline creation & convergence flow", () => {
     renderWithI18n(<TokensTab />);
     expect(await screen.findByText("Existing CLI")).toBeInTheDocument();
     expect(screen.queryByText("Claude Code · Acme")).not.toBeInTheDocument();
+  });
+
+  it("displays a QR code with the token when revealed", async () => {
+    const user = userEvent.setup();
+    apiMock.listPersonalAccessTokens.mockResolvedValueOnce([EXISTING_TOKEN]);
+    apiMock.createPersonalAccessToken.mockResolvedValueOnce(CREATED_TOKEN);
+
+    renderWithI18n(<TokensTab />);
+    expect(await screen.findByText("Existing CLI")).toBeInTheDocument();
+
+    await user.type(screen.getByLabelText(/Token name/i), "Deploy Bot");
+    await user.click(screen.getByRole("button", { name: "Create" }));
+
+    // QR code should be displayed with the token payload
+    const qrCode = await screen.findByTestId("qr-code");
+    expect(qrCode).toBeInTheDocument();
+    const qrValue = qrCode.getAttribute("data-value");
+    expect(qrValue).toBe(JSON.stringify({
+      username: "Test User",
+      token: CREATED_TOKEN.token,
+    }));
   });
 });

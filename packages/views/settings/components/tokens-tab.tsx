@@ -39,6 +39,8 @@ import { copyText } from "@multica/ui/lib/clipboard";
 import { UI_EASE_OUT, UI_MOTION_DURATION } from "@multica/ui/lib/motion";
 import { cn } from "@multica/ui/lib/utils";
 import { toast } from "sonner";
+import { QRCode } from "react-qr-code";
+import { useAuthStore } from "@multica/core/auth";
 import { api } from "@multica/core/api";
 import { useLocale, useT } from "../../i18n";
 import { PanelDisclosure } from "../../layout/panel-nav";
@@ -58,12 +60,14 @@ export function isMcpOnlyToken(token: Pick<PersonalAccessToken, "scopes">): bool
 }
 
 interface RevealedToken {
+  username: string;
   id: string;
   value: string;
 }
 
 function TokenRevealPanel({
   value,
+  username,
   tokenCopied,
   commandCopied,
   storedConfirmed,
@@ -74,6 +78,7 @@ function TokenRevealPanel({
   onUnmount,
 }: {
   value: string;
+  username: string;
   tokenCopied: boolean;
   commandCopied: boolean;
   storedConfirmed: boolean;
@@ -107,32 +112,39 @@ function TokenRevealPanel({
         </AlertDescription>
       </Alert>
 
-      <div className="flex min-w-0 items-center gap-2">
-        <code
-          data-slot="token-plaintext"
-          className={cn(
-            "min-w-0 flex-1 truncate rounded-md border bg-muted/50 px-3 py-2 font-mono text-body select-all transition-[border-color,background-color] duration-150 ease-ui-out motion-reduce:transition-none",
-            tokenCopied && "border-success/50 bg-success/5",
-          )}
-        >
-          {plaintext}
-        </code>
-        <Tooltip>
-          <TooltipTrigger
-            render={
-              <Button
-                type="button"
-                variant="outline"
-                size="icon"
-                onClick={onCopyToken}
-                aria-label={t(($) => $.tokens.created_dialog.copy_tooltip)}
-              >
-                <CopyCheckIcon copied={tokenCopied} className="size-4" />
-              </Button>
-            }
-          />
-          <TooltipContent>{t(($) => $.tokens.created_dialog.copy_tooltip)}</TooltipContent>
-        </Tooltip>
+      <div className="flex items-center gap-3">
+        <QRCode
+          value={JSON.stringify({ username, token: plaintext })}
+          size={128}
+          level="M"
+        />
+        <div className="flex min-w-0 items-center gap-2">
+          <code
+            data-slot="token-plaintext"
+            className={cn(
+              "min-w-0 flex-1 truncate rounded-md border bg-muted/50 px-3 py-2 font-mono text-body select-all transition-[border-color,background-color] duration-150 ease-ui-out motion-reduce:transition-none",
+              tokenCopied && "border-success/50 bg-success/5",
+            )}
+          >
+            {plaintext}
+          </code>
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon"
+                  onClick={onCopyToken}
+                  aria-label={t(($) => $.tokens.created_dialog.copy_tooltip)}
+                >
+                  <CopyCheckIcon copied={tokenCopied} className="size-4" />
+                </Button>
+              }
+            />
+            <TooltipContent>{t(($) => $.tokens.created_dialog.copy_tooltip)}</TooltipContent>
+          </Tooltip>
+        </div>
       </div>
 
       <div className="min-w-0 space-y-1.5">
@@ -190,6 +202,7 @@ function TokenRow({
   reduceMotion,
   revoking,
   revealedValue,
+  revealedUsername,
   tokenCopied,
   commandCopied,
   storedConfirmed,
@@ -204,6 +217,7 @@ function TokenRow({
   reduceMotion: boolean;
   revoking: boolean;
   revealedValue: string | null;
+  revealedUsername: string;
   tokenCopied: boolean;
   commandCopied: boolean;
   storedConfirmed: boolean;
@@ -216,11 +230,14 @@ function TokenRow({
   const { t } = useT("settings");
   const isPresent = useIsPresent();
   const isRevealed = revealedValue !== null;
-  const lastRevealedRef = useRef<string | null>(null);
+  const lastRevealedValueRef = useRef<string | null>(null);
+  const lastRevealedUsernameRef = useRef<string | null>(null);
   if (revealedValue !== null) {
-    lastRevealedRef.current = revealedValue;
+    lastRevealedValueRef.current = revealedValue;
+    lastRevealedUsernameRef.current = revealedUsername;
   }
-  const panelValue = revealedValue ?? lastRevealedRef.current;
+  const panelValue = revealedValue ?? lastRevealedValueRef.current;
+  const panelUsername = revealedUsername ?? lastRevealedUsernameRef.current;
 
   return (
     <motion.div
@@ -300,6 +317,7 @@ function TokenRow({
           {panelValue !== null ? (
             <TokenRevealPanel
               value={panelValue}
+              username={panelUsername}
               tokenCopied={tokenCopied}
               commandCopied={commandCopied}
               storedConfirmed={storedConfirmed}
@@ -308,7 +326,8 @@ function TokenRow({
               onStoredConfirmedChange={onStoredConfirmedChange}
               onDone={onDoneReveal}
               onUnmount={() => {
-                lastRevealedRef.current = null;
+                lastRevealedValueRef.current = null;
+                lastRevealedUsernameRef.current = null;
               }}
             />
           ) : null}
@@ -322,6 +341,8 @@ export function TokensTab({ embedded = false }: { embedded?: boolean } = {}) {
   const { t } = useT("settings");
   const locale = useLocale();
   const reduceMotion = useReducedMotion();
+  const user = useAuthStore((s) => s.user);
+  const username = user?.name ?? "";
   const expiryItems = EXPIRY_KEYS.map((value) => ({
     value,
     label: t(($) => $.tokens.expiry[value]),
@@ -401,7 +422,7 @@ export function TokensTab({ embedded = false }: { embedded?: boolean } = {}) {
       setTokenCopied(false);
       setCommandCopied(false);
       setStoredConfirmed(false);
-      setRevealedToken({ id: result.id, value: result.token });
+      setRevealedToken({ username, id: result.id, value: result.token });
       setTokens((prev) => [createdRecord, ...prev.filter((item) => item.id !== result.id)]);
       setTokenName("");
       setTokenExpiry("90");
@@ -544,6 +565,7 @@ export function TokensTab({ embedded = false }: { embedded?: boolean } = {}) {
                   reduceMotion={reduceMotion}
                   revoking={tokenRevoking === token.id}
                   revealedValue={revealedToken?.id === token.id ? revealedToken.value : null}
+                  revealedUsername={revealedToken?.id === token.id ? revealedToken.username : username}
                   tokenCopied={tokenCopied}
                   commandCopied={commandCopied}
                   storedConfirmed={storedConfirmed}
